@@ -1,0 +1,17 @@
+name: Protlys website checks
+on:
+  push:
+    branches: [main, feature/website-functionality]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@1e60f620b9541dca9c2f9b6c5f4c7f7e6b5b2f1
+        with:
+          node-version: 22
+      - run: node scripts/check-site.mjs
