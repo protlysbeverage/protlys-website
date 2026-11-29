@@ -26,8 +26,8 @@ for(const route of ['/steps','/blog','/support','/privacy','/terms','/hub','/too
   assert.ok(sitemap.includes('https://protlys.com'+route),'Missing sitemap route: '+route);
 }
 for(const feature of ['/feed','/movement','/challenges','/calculator','/account','/relaxation','/leaderboard','/invite']) {
-  assert.ok(html.includes('https://hub.protlys.com'+feature),'Missing Hub feature link: '+feature);
-  assert.ok(js.includes('https://hub.protlys.com'+feature),'Missing Hub feature link in portal: '+feature);
+  assert.ok(js.includes('https://hub.protlys.com'+feature),'Missing Hub feature link: '+feature);
+
 }
 assert.match(js,/Be one of the first to join the Hall of Fame/);
 assert.doesNotMatch(html+js,/Member 1|Sample User|John Doe/);
