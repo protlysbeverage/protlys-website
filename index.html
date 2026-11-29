@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3ef">
+  <meta name="description" content="Protlys is making everyday nutrition easier and bringing people together around movement, wellbeing and better everyday choices.">
+  <meta property="og:title" content="Protlys — Everyday nutrition. Stronger communities.">
+  <meta property="og:description" content="Explore Protlys products and the Protlys Hub community wellness app.">
+  <meta property="og:type" content="website">
+  <title>Protlys — Everyday nutrition. Stronger communities.</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script>try{const t=localStorage.getItem('protlys-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Protlys home"><img class="brand-image" src="/protlys-logo-exact.png" alt="" width="36" height="36"><span>protlys</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="/steps">Steps app</a><a href="/blog">Blog</a><a href="/support">Support & feedback</a></nav>
+    <div class="header-actions"><button class="icon-btn theme-toggle" aria-label="Switch colour theme" title="Switch theme">◐</button><button class="icon-btn menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button></div>
+    <nav class="mobile-menu" aria-label="Mobile navigation" hidden><a href="/steps">Steps app</a><a href="/blog">Blog</a><a href="/support">Support & feedback</a></nav>
+  </header>
+  <main id="app">
+    <section class="hero section-wrap">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="status-dot"></span> Now on Google Play · iPhone coming soon</span>
+        <h1>Everyday nutrition.<br><span>Stronger</span> communities.</h1>
+        <p class="lead">We're making protein easier to enjoy and bringing people together around movement, wellbeing and better everyday choices.</p>
+        <div class="button-row"><a class="btn btn-primary" href="#products">Explore our products</a><a class="btn btn-secondary" href="/steps">Get the app</a></div>
+        <p class="microcopy">Good habits grow stronger when we build them together.</p>
+      </div>
+      <div class="hero-art" aria-label="Protlys product range preview">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="bottle bottle-milk"><div class="bottle-cap"></div><div class="bottle-label"><b>protlys</b><span>PROTEIN MILK</span><small>Everyday goodness</small></div></div>
+        <div class="bottle bottle-yoghurt"><div class="bottle-cap"></div><div class="bottle-label"><b>protlys</b><span>PROTEIN YOGHURT</span><small>Made for your day</small></div></div>
+        <span class="art-note">Nutrition for real life</span>
+      </div>
+    </section>
+
+    <section class="feature-strip section-wrap" aria-label="Explore Protlys tools">
+      <a class="feature-tile" href="#calculator"><span class="feature-icon">◎</span><b>Protein calculator</b><small>Explore a daily reference</small><span class="tile-arrow">↗</span></a>
+      <a class="feature-tile" href="/steps"><span class="feature-icon">↗</span><b>Step tracker</b><small>Make every step count</small><span class="tile-arrow">↗</span></a>
+      <a class="feature-tile" href="#hall-of-fame"><span class="feature-icon">✦</span><b>Hall of fame</b><small>Celebrate community movement</small><span class="tile-arrow">↗</span></a>
+      <a class="feature-tile" href="#breathe"><span class="feature-icon">◌</span><b>Relax and breathe</b><small>Take 1, 2, 5 or 10 minutes</small><span class="tile-arrow">↗</span></a>
+    </section>
+
+    <section class="section-wrap section-block" id="products">
+      <div class="section-heading"><div><span class="kicker">Made for everyday life</span><h2>Good nutrition, made approachable.</h2></div><p>Simple dairy favourites designed to make everyday protein easier to enjoy.</p></div>
+      <div class="product-grid">
+        <article class="product-card"><div class="product-visual milk-visual"><div class="mini-pack"><b>protlys</b><span>PROTEIN<br>MILK</span><small>Vanilla · Chocolate</small></div></div><div class="product-info"><span class="pill">Nutrition details soon</span><h3>Protein Milk</h3><p>A smooth, convenient milk for your everyday routine. Enjoy it on its own or with tea and coffee.</p><a class="text-link" href="/support?type=Stock%20Protlys">Ask about stocking <span>↗</span></a></div></article>
+        <article class="product-card"><div class="product-visual yoghurt-visual"><div class="mini-cup"><b>protlys</b><span>PROTEIN<br>YOGHURT</span><small>With oats</small></div></div><div class="product-info"><span class="pill">Nutrition details soon</span><h3>Protein Yoghurt</h3><p>A satisfying yoghurt concept paired with oats, created for busy days and easy routines.</p><a class="text-link" href="/support?type=Stock%20Protlys">Ask about stocking <span>↗</span></a></div></article>
+      </div>
+    </section>
+
+    <section class="section-wrap section-block calculator-block" id="calculator">
+      <div class="calculator-copy"><span class="kicker">A simple starting point</span><h2>Get to know your protein reference.</h2><p>Explore an adult reference intake based on body weight. Your needs can vary with age, activity, health and individual circumstances.</p><p class="fine-print">This uses 0.83 g per kg of body weight, an EFSA population reference intake for healthy adults. It is general information, not medical advice or a personalised target.</p><a class="btn btn-primary" href="https://hub.protlys.com/calculator" target="_blank" rel="noopener">Open the full calculator in the app</a></div>
+      <div class="calculator-card"><div class="calc-top"><span>Your body weight</span><strong><output id="weight-value">70</output> <small>kg</small></strong></div><input id="weight-slider" type="range" min="20" max="160" value="70" step="1" aria-label="Body weight in kilograms"><div class="range-labels"><span>20 kg</span><span>160 kg</span></div><div class="calc-result"><span>Adult reference intake</span><strong><output id="protein-value">58.1</output><small> g / day</small></strong><span class="result-note">0.83 g per kg of body weight</span></div></div>
+    </section>
+
+    <section class="hub-section">
+      <div class="section-wrap hub-layout"><div class="hub-copy"><span class="kicker">Meet Protlys Hub</span><h2>Move a little. Connect a lot.</h2><p>Protlys Hub brings movement tracking, community challenges and simple wellbeing tools into one place. Whether you're taking a daily walk or building a new routine, there's room to begin.</p><div class="hub-points"><div><span>01</span><p><b>Install the app</b><small>Get started on Android.</small></p></div><div><span>02</span><p><b>Allow activity access</b><small>Choose to track your steps.</small></p></div><div><span>03</span><p><b>Move with your community</b><small>Join challenges and climb the board.</small></p></div></div><div class="store-actions"><a class="play-badge" href="https://play.google.com/store/apps/details?id=com.protlys.hub" target="_blank" rel="noopener"><span class="play-triangle">▶</span><span><small>GET IT ON</small><b>Google Play</b></span></a><span class="coming-soon">iPhone version coming soon</span></div><a class="text-link" href="https://hub.protlys.com" target="_blank" rel="noopener">Open Protlys Hub on the web ↗</a></div>
+      <div class="phone-wrap"><div class="phone"><div class="phone-notch"></div><div class="phone-screen"><div class="phone-head"><b>protlys <span>hub</span></b><span>•••</span></div><p class="phone-muted">MOVEMENT</p><h3>Your daily movement</h3><div class="steps-ring"><div><strong>4,280</strong><small>steps today</small></div></div><div class="phone-stats"><div><b>2.8 km</b><small>Distance</small></div><div><b>56 min</b><small>Active time</small></div></div><div class="phone-board"><span>✦ &nbsp; Hall of fame · this week</span><b>Keep moving. Your next step counts.</b></div><div class="week-bars"><i style="height:30%"></i><i style="height:58%"></i><i style="height:42%"></i><i style="height:78%"></i><i style="height:55%"></i><i style="height:92%"></i><i style="height:65%"></i></div><div class="phone-tabs"><i>⌂</i><i>↗</i><i>◎</i><i>◉</i></div></div></div><div class="phone-caption">A little progress, every day.</div></div></div>
+    </section>
+
+    <section class="section-wrap section-block" id="hall-of-fame"><div class="section-heading"><div><span class="kicker">Community in motion</span><h2>Compete with friends. Climb the board.</h2></div><p>Every step counts toward the weekly Hall of Fame. Challenge a friend, join a group and see who moves the most this week.</p></div><div class="empty-board"><div class="empty-star">✦</div><h3>Be one of the first to join the Hall of Fame.</h3><p>When community members choose to appear publicly, their weekly progress can be celebrated here.</p><a class="btn btn-secondary" href="/steps">Explore the Steps app</a></div></section>
+
+    <section class="breath-section" id="breathe"><div class="section-wrap breath-layout"><div class="breath-copy"><span class="kicker">A moment for you</span><h2>How long do you have?</h2><p>Pick a length, press start and follow the circle. Breathe in as it grows, out as it shrinks.</p><div class="duration-options" role="group" aria-label="Breathing session duration"><button class="duration active" data-minutes="2">2 min <small>Quick reset</small></button><button class="duration" data-minutes="1">1 min <small>Just breathe</small></button><button class="duration" data-minutes="5">5 min <small>Midday pause</small></button><button class="duration" data-minutes="10">10 min <small>Deep calm</small></button></div><div class="breath-controls"><button class="btn btn-primary" id="breath-start">Start</button><button class="btn btn-secondary" id="breath-reset">Reset</button></div><p class="breath-status" id="breath-status" aria-live="polite">Ready when you are.</p></div><div class="breath-visual"><div class="breath-orb" id="breath-orb"><span id="breath-phase">Breathe</span></div><strong id="breath-clock">2:00</strong><small>Follow the circle at your own pace.</small></div></div></section>
+
+    <section class="section-wrap story-section"><span class="kicker">Our story</span><h2>Good nutrition should feel within reach.</h2><p>Protlys is building a platform that makes everyday wellness easier to practise. Through accessible locally made nutrition, step tracking, community challenges and simple wellbeing tools, we're helping people make healthier everyday choices together.</p></section>
+    <section class="section-wrap contact-banner"><div><span class="kicker">Let's talk</span><h2>Questions, ideas or want to stock Protlys?</h2><p>We'd love to hear from you.</p></div><a class="btn btn-primary" href="/support">Get in touch <span>↗</span></a></section>
+  </main>
+  <footer class="site-footer"><div class="footer-brand"><a class="brand" href="/"><img class="brand-image" src="/protlys-logo-exact.png" alt="" width="32" height="32"><span>protlys</span></a><small>Rooted in Kenya. Made for everyday life.</small></div><div class="footer-links"><a href="/steps">Steps app</a><a href="/blog">Blog</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><small>© 2026 Protlys</small></footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>

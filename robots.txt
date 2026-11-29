@@ -1,0 +1,1 @@
+User-agent: *\nAllow: /\nSitemap: https://protlys.com/sitemap.xml\n
