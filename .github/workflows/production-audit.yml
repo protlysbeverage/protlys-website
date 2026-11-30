@@ -114,7 +114,7 @@ jobs:
 
       - name: Install Playwright
         run: |
-          npm install --no-save playwright@1.58.2
+          npm install --no-save playwright@1.58.2 lighthouse@13.0.1
           npx playwright install --with-deps chromium
 
       - name: Crawl production pages and interactions
@@ -123,6 +123,23 @@ jobs:
         env:
           BASE_URL: https://www.protlys.com
         run: node scripts/live-production-audit.mjs
+
+      - name: Run Lighthouse mobile audit
+        id: lighthouse
+        continue-on-error: true
+        run: |
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome -print -quit)"
+          if [[ -z "$CHROME_PATH" ]]; then echo "Playwright Chromium not found"; exit 1; fi
+          npx lighthouse https://www.protlys.com --chrome-path="$CHROME_PATH" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-mobile.json
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('lighthouse-mobile.json','utf8'));
+          const names = ['performance','accessibility','best-practices','seo'];
+          const rows = names.map(name => ({name, score: Math.round((report.categories[name]?.score ?? 0) * 100)}));
+          console.log(rows.map(row => row.name + ': ' + row.score).join('\n'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '\n## Lighthouse mobile scores\n| Category | Score | Result |\n|---|---:|---|\n' + rows.map(row => '| ' + row.name + ' | ' + row.score + ' | ' + (row.score >= 90 ? 'PASS' : 'FAIL') + ' |').join('\n') + '\n');
+          if (rows.some(row => row.score < 90)) process.exit(1);
+          NODE
 
       - name: Upload browser screenshots and audit table
         if: always()
@@ -133,13 +150,14 @@ jobs:
             production-audit-results.json
             audit-home-mobile.png
             audit-home-desktop.png
+            lighthouse-mobile.json
           if-no-files-found: warn
 
       - name: Publish final result
         if: always()
         shell: bash
         run: |
-          if [[ "${{ steps.routes.outcome }}" != "success" || "${{ steps.browser.outcome }}" != "success" || "${ROUTE_AUDIT_FAILED:-1}" != "0" ]]; then
+          if [[ "${{ steps.routes.outcome }}" != "success" || "${{ steps.browser.outcome }}" != "success" || "${{ steps.lighthouse.outcome }}" != "success" || "${ROUTE_AUDIT_FAILED:-1}" != "0" ]]; then
             echo "## Overall result: FAIL" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
