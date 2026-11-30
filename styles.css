@@ -97,3 +97,10 @@ h1,h2,h3{font-weight:500}
 .icon-btn.theme-toggle:hover{transform:translateY(-1px)}
 :root[data-theme=dark] .icon-btn.theme-toggle{background:#171D19;color:#8AD66B;border-color:#8AD66B;box-shadow:0 2px 12px rgba(0,0,0,.28)}
 .icon-btn.theme-toggle svg{width:20px;height:20px;display:block}
+
+
+/* Final interaction sizing and heading weight pass. */
+h1,h2,h3{font-weight:500}
+.desktop-nav a,.footer-links a,.text-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+input[type=range]{min-height:44px;touch-action:pan-y}
+.coming-soon-button{min-height:46px}
