@@ -75,6 +75,8 @@ jobs:
           check_final "https://www.protlys.com/robots.txt" 200
           check_final "https://www.protlys.com/hub" 200
           check_final "https://www.protlys.com/tools" 200
+          check_final "https://hub.protlys.com/calculator" 200
+          check_final "https://play.google.com/store/apps/details?id=com.protlys.hub" 200
           check_final "https://www.protlys.com/steps/" 200
           check_final "https://www.protlys.com/blog/" 200
           check_final "https://www.protlys.com/support/" 200
