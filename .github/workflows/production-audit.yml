@@ -102,7 +102,7 @@ jobs:
           printf 'Random unknown path: %s %s %s\n' "$unknown_status" "$unknown_final" "$result"
 
           home=$(curl -fsS https://www.protlys.com/ 2>/dev/null)
-          if [[ "$home" == *"data-movement-image=\"/images/hub-movement.webp\"" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          if grep -Fq '/images/hub-movement.webp' <<< "$home"; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| Homepage references Hub Movement image | checked | /images/hub-movement.webp | $result |" >> "$summary"
           printf 'Homepage Movement image reference: %s\n' "$result"
           if [[ "$home" != *"Wellness tools"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
