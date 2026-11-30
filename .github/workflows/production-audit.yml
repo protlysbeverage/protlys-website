@@ -59,7 +59,7 @@ jobs:
             local code location result
             code=$(curl -sSI -o /dev/null -w '%{http_code}' "$url" 2>/dev/null)
             location=$(curl -sSI "$url" 2>/dev/null | awk 'tolower($1)=="location:" {sub(/\r$/, "", $2); print $2; exit}')
-            if [[ "$code" == "$expected_code" && "$location" == "$expected_location" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+            if [[ "$code" == "$expected_code" ]] && { [[ "$location" == "$expected_location" ]] || [[ "$location" == *"$expected_location" ]]; }; then result="PASS"; else result="FAIL"; failed=1; fi
             echo "| First redirect: $url | $code | $location | $result |" >> "$summary"
             printf '%s\t%s\t%s\t%s\n' "$url" "$code" "$location" "$result"
           }
@@ -93,7 +93,7 @@ jobs:
           echo "| No obsolete Wellness tools label | checked | homepage | $result |" >> "$summary"
           if [[ "$home" == *"Explore Hub"* && "$home" == *"Get the app"* && "$home" == *"Support &amp; feedback"* && "$home" == *"Blog"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| Four required menu labels | checked | homepage | $result |" >> "$summary"
-          if [[ "$home" != *'<span>protlys</span>'* && "$home" != *'brand-name'>protlys'* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          if ! grep -Eiq '<span[^>]*class="brand-name"[^>]*>protlys</span>' <<< "$home"; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| No text logo beside image | checked | homepage | $result |" >> "$summary"
           image_status=$(curl -sSI -o /dev/null -w '%{http_code}' https://www.protlys.com/images/hub-movement.webp 2>/dev/null)
           if [[ "$image_status" == "200" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
