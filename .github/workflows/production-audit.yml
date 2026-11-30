@@ -1,0 +1,135 @@
+name: Protlys live production audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  production-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+
+      - name: Wait for the latest website commit to reach production
+        run: |
+          set -euo pipefail
+          marker='data-movement-image="/images/hub-movement.webp"'
+          for attempt in $(seq 1 30); do
+            if curl -fsS https://www.protlys.com/ | grep -Fq "$marker"; then
+              echo "Production contains the current audit marker."
+              exit 0
+            fi
+            echo "Waiting for Vercel production deployment ($attempt/30)..."
+            sleep 10
+          done
+          echo "Production did not receive the current commit within five minutes."
+          exit 1
+
+      - name: Verify production routes with curl -sIL
+        id: routes
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          failed=0
+          summary="$GITHUB_STEP_SUMMARY"
+          echo "## Production HTTP route results" >> "$summary"
+          echo "| Requested URL | Final status | Final URL | Result |" >> "$summary"
+          echo "|---|---:|---|---|" >> "$summary"
+          check_final() {
+            local url="$1" expected="$2"
+            local out status final result
+            out=$(curl -sSIL --max-redirs 10 -o /dev/null -w '%{http_code}\t%{url_effective}' "$url" 2>/dev/null)
+            status="${out%%$'\t'*}"
+            final="${out#*$'\t'}"
+            if [[ "$status" == "$expected" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+            echo "| $url | $status | $final | $result |" >> "$summary"
+            printf '%s\t%s\t%s\t%s\n' "$url" "$status" "$final" "$result"
+          }
+          check_first_redirect() {
+            local url="$1" expected_code="$2" expected_location="$3"
+            local code location result
+            code=$(curl -sSI -o /dev/null -w '%{http_code}' "$url" 2>/dev/null)
+            location=$(curl -sSI "$url" 2>/dev/null | awk 'tolower($1)=="location:" {sub(/\r$/, "", $2); print $2; exit}')
+            if [[ "$code" == "$expected_code" && "$location" == "$expected_location" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+            echo "| First redirect: $url | $code | $location | $result |" >> "$summary"
+            printf '%s\t%s\t%s\t%s\n' "$url" "$code" "$location" "$result"
+          }
+
+          check_final "https://www.protlys.com/" 200
+          check_final "https://www.protlys.com/steps" 200
+          check_final "https://www.protlys.com/blog" 200
+          check_final "https://www.protlys.com/support" 200
+          check_final "https://www.protlys.com/privacy" 200
+          check_final "https://www.protlys.com/terms" 200
+          check_final "https://www.protlys.com/delete-account" 200
+          check_final "https://www.protlys.com/steps/" 200
+          check_final "https://www.protlys.com/privacy/" 200
+          check_final "https://protlys.com/" 200
+          check_first_redirect "https://protlys.com/" 308 "https://www.protlys.com/"
+          check_first_redirect "https://www.protlys.com/hub" 308 "https://hub.protlys.com"
+          check_first_redirect "https://www.protlys.com/tools" 308 "/#calculator"
+
+          unknown="https://www.protlys.com/qa-not-found-${GITHUB_RUN_ID}"
+          unknown_out=$(curl -sSIL --max-redirs 10 -o /dev/null -w '%{http_code}\t%{url_effective}' "$unknown" 2>/dev/null)
+          unknown_status="${unknown_out%%$'\t'*}"
+          unknown_final="${unknown_out#*$'\t'}"
+          unknown_body=$(curl -sS "$unknown" 2>/dev/null)
+          if [[ "$unknown_status" == "404" && "$unknown_body" == *"This page doesn't exist"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          echo "| Random unknown path | $unknown_status | $unknown_final | $result |" >> "$summary"
+
+          home=$(curl -fsS https://www.protlys.com/ 2>/dev/null)
+          if [[ "$home" == *"data-movement-image=\"/images/hub-movement.webp\"" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          echo "| Homepage references Hub Movement image | checked | /images/hub-movement.webp | $result |" >> "$summary"
+          if [[ "$home" != *"Wellness tools"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          echo "| No obsolete Wellness tools label | checked | homepage | $result |" >> "$summary"
+          if [[ "$home" == *"Explore Hub"* && "$home" == *"Get the app"* && "$home" == *"Support &amp; feedback"* && "$home" == *"Blog"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          echo "| Four required menu labels | checked | homepage | $result |" >> "$summary"
+          if [[ "$home" != *'<span>protlys</span>'* && "$home" != *'brand-name'>protlys'* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          echo "| No text logo beside image | checked | homepage | $result |" >> "$summary"
+          image_status=$(curl -sSI -o /dev/null -w '%{http_code}' https://www.protlys.com/images/hub-movement.webp 2>/dev/null)
+          if [[ "$image_status" == "200" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          echo "| Hub Movement screenshot asset | $image_status | /images/hub-movement.webp | $result |" >> "$summary"
+          echo "ROUTE_AUDIT_FAILED=$failed" >> "$GITHUB_ENV"
+          exit 0
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+
+      - name: Crawl production pages and interactions
+        id: browser
+        continue-on-error: true
+        env:
+          BASE_URL: https://www.protlys.com
+        run: node scripts/live-production-audit.mjs
+
+      - name: Upload browser screenshots and audit table
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: protlys-production-audit
+          path: |
+            production-audit-results.json
+            audit-home-mobile.png
+            audit-home-desktop.png
+          if-no-files-found: warn
+
+      - name: Publish final result
+        if: always()
+        shell: bash
+        run: |
+          if [[ "${{ steps.routes.outcome }}" != "success" || "${{ steps.browser.outcome }}" != "success" || "${ROUTE_AUDIT_FAILED:-1}" != "0" ]]; then
+            echo "## Overall result: FAIL" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "## Overall result: PASS" >> "$GITHUB_STEP_SUMMARY"
