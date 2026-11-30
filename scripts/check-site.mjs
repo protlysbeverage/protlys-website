@@ -1,35 +1,20 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-
-const html=fs.readFileSync('index.html','utf8');
-const js=fs.readFileSync('script.js','utf8');
-const css=fs.readFileSync('styles.css','utf8');
-const routes=JSON.parse(fs.readFileSync('vercel.json','utf8')).rewrites.map(x=>x.source);
-const sitemap=fs.readFileSync('sitemap.xml','utf8');
-
-assert.match(html,/<meta name="viewport"/);
-assert.match(html,/protlys-logo-exact\.png/);
-assert.match(html,/application\/ld\+json/);
-assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
-assert.match(css,/\.hub-link-grid/);
-assert.match(js,/function hubPage\(/);
-assert.match(js,/function toolsPage\(/);
-assert.match(js,/navigator\.share/);
-assert.match(js,/toBlob/);
-assert.match(js,/mailto:/);
-assert.match(js,/prefers-reduced-motion/);
-
-const ids=new Set([...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]));
-for(const match of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(match[1]),'Missing in-page target: '+match[1]);
-for(const route of ['/steps','/blog','/support','/privacy','/terms','/hub','/tools']) {
-  assert.ok(routes.includes(route),'Missing Vercel rewrite: '+route);
-  assert.ok(sitemap.includes('https://protlys.com'+route),'Missing sitemap route: '+route);
-}
-for(const feature of ['/feed','/movement','/challenges','/calculator','/account','/relaxation','/leaderboard','/invite']) {
-  assert.ok(js.includes('https://hub.protlys.com'+feature),'Missing Hub feature link: '+feature);
-
-}
-assert.match(js,/Be one of the first to join the Hall of Fame/);
-assert.doesNotMatch(html+js,/Member 1|Sample User|John Doe/);
-assert.match(js,/Enter your own movement figure/);
-console.log('Protlys website checks passed.');
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(p,'utf8');
+const html=read('index.html'), js=read('script.js'), css=read('styles.css');
+const config=JSON.parse(read('vercel.json')), sitemap=read('sitemap.xml');
+for(const p of ['steps.html','blog.html','support.html','privacy.html','terms.html','delete-account.html','404.html','protlys-logo-exact.png','favicon.svg']) assert.ok(fs.existsSync(p),'Missing page or asset: '+p);
+for(const id of ['products','calculator','hub-app','hall-of-fame','breathe']) assert.ok(html.includes('id="'+id+'"'),'Missing home section '+id);
+for(const p of ['steps','blog','support','privacy','terms','delete-account']) {const page=read(p+'.html');assert.match(page,/site-header/);assert.match(page,/site-footer/);assert.match(page,/theme-toggle/);}
+assert.match(html,/Everyday nutrition/);assert.match(html,/Stronger/);assert.match(html,/weight-slider/);assert.match(html,/breath-pause/);assert.match(html,/breath-resume/);assert.match(html,/breath-reset/);assert.match(html,/breath-again/);
+assert.match(js,/BLOG_ENABLED = false/);assert.match(js,/mailto:protlysbeverage@gmail\.com/);assert.match(js,/prefers-reduced-motion/);
+assert.doesNotMatch(html+js,/Wellness tools|X of 250|Member 1|Sample User|John Doe/);
+assert.doesNotMatch(html+read('steps.html'),/apps\.apple\.com/);
+assert.equal(config.cleanUrls,true);assert.equal(config.trailingSlash,false);
+assert.ok(config.redirects.some(x=>x.source==='/hub'&&x.destination==='https://hub.protlys.com'&&x.permanent));
+assert.ok(config.redirects.some(x=>x.source==='/tools'&&x.destination==='/#calculator'&&x.permanent));
+for(const p of ['/','/steps','/blog','/support','/privacy','/terms','/delete-account']) assert.ok(sitemap.includes('https://www.protlys.com'+p),'Missing sitemap '+p);
+const support=read('support.html');for(const t of ['Help','Feedback','Stock Protlys','Other']) assert.ok(support.includes('data-type="'+t+'"'));
+assert.match(support,/id="email-care"/);assert.match(read('privacy.html'),/eu-central-1/);assert.match(read('privacy.html'),/Delete my account/);assert.match(read('delete-account.html'),/Settings/);assert.match(read('404.html'),/This page doesn't exist/);
+new vm.Script(js);console.log('Protlys static site checks passed.');
