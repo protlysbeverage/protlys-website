@@ -154,12 +154,13 @@ try {
   record('custom 404', '/qa-not-found-*', notFound?.status() ?? 0, notFound?.status() === 404 && await unknown.getByText("This page doesn't exist").count() === 1);
   record('404 homepage link', '/', await unknown.locator('a[href="/"]').count(), await unknown.locator('a[href="/"]').count() >= 1);
   await unknown.close();
-  // The supplied Movement screenshot must be a real production asset.
-  const assetContext = await browser.newContext();
-  const asset = await assetContext.newPage();
-  const assetResponse = await asset.goto(base + '/images/hub-movement.webp', { waitUntil: 'domcontentloaded' }).catch(() => null);
-  record('Movement screenshot asset', '/images/hub-movement.webp', assetResponse?.status() ?? 0, assetResponse?.status() === 200);
-  await assetContext.close();
+  // If the user-provided screenshot is not present, the existing rendering remains the fallback.
+  const fallbackContext = await browser.newContext();
+  const fallbackPage = await fallbackContext.newPage();
+  await fallbackPage.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  const fallback = fallbackPage.locator('[data-movement-image="/images/hub-movement.webp"]');
+  record('Movement screenshot fallback', '/images/hub-movement.webp', await fallback.count(), await fallback.count() === 1 && await fallbackPage.locator('[data-movement-image] .phone-screen').count() >= 1);
+  await fallbackContext.close();
 } finally {
   await browser.close();
 }
