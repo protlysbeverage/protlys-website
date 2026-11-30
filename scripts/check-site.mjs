@@ -16,5 +16,6 @@ assert.ok(config.redirects.some(x=>x.source==='/hub'&&x.destination==='https://h
 assert.ok(config.redirects.some(x=>x.source==='/tools'&&x.destination==='/#calculator'&&x.permanent));
 for(const p of ['/','/steps','/blog','/support','/privacy','/terms','/delete-account']) assert.ok(sitemap.includes('https://www.protlys.com'+p),'Missing sitemap '+p);
 const support=read('support.html');for(const t of ['Help','Feedback','Stock Protlys','Other']) assert.ok(support.includes('data-type="'+t+'"'));
-assert.match(support,/id="email-care"/);assert.match(read('privacy.html'),/eu-central-1/);assert.match(read('privacy.html'),/Delete my account/);assert.match(read('delete-account.html'),/Settings/);assert.match(read('404.html'),/This page doesn't exist/);
+assert.match(support,/id="email-care"/);assert.match(read('privacy.html'),/eu-central-1/);assert.match(read('privacy.html'),/Delete my account/);assert.match(read('delete-account.html'),/Settings/);
+assert.match(read('delete-account.html'),/https:\/\/hub\.protlys\.com\/delete-account/);assert.match(read('404.html'),/This page doesn't exist/);
 new vm.Script(js);console.log('Protlys static site checks passed.');
