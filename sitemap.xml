@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://protlys.com/</loc></url>
-  <url><loc>https://protlys.com/steps</loc></url>
-  <url><loc>https://protlys.com/blog</loc></url>
-  <url><loc>https://protlys.com/support</loc></url>
-  <url><loc>https://protlys.com/privacy</loc></url>
-  <url><loc>https://protlys.com/terms</loc></url>
-  <url><loc>https://protlys.com/hub</loc></url>
-  <url><loc>https://protlys.com/tools</loc></url>
+  <url><loc>https://www.protlys.com/</loc></url>
+  <url><loc>https://www.protlys.com/steps</loc></url>
+  <url><loc>https://www.protlys.com/blog</loc></url>
+  <url><loc>https://www.protlys.com/support</loc></url>
+  <url><loc>https://www.protlys.com/privacy</loc></url>
+  <url><loc>https://www.protlys.com/terms</loc></url>
+  <url><loc>https://www.protlys.com/delete-account</loc></url>
 </urlset>
