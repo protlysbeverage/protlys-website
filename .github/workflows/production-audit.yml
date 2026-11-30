@@ -71,6 +71,10 @@ jobs:
           check_final "https://www.protlys.com/privacy" 200
           check_final "https://www.protlys.com/terms" 200
           check_final "https://www.protlys.com/delete-account" 200
+          check_final "https://www.protlys.com/sitemap.xml" 200
+          check_final "https://www.protlys.com/robots.txt" 200
+          check_final "https://www.protlys.com/hub" 200
+          check_final "https://www.protlys.com/tools" 200
           check_final "https://www.protlys.com/steps/" 200
           check_final "https://www.protlys.com/privacy/" 200
           check_final "https://protlys.com/" 200
