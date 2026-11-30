@@ -137,6 +137,10 @@ try {
             const notify = page.locator('a[href^="/support?type=Notify"]');
             record('Notify me link', await notify.getAttribute('href'), await notify.count(), await notify.count() >= 1);
           }
+          if (route === '/delete-account') {
+            const crossLink = page.locator('a[href="https://hub.protlys.com/delete-account"]');
+            record('Delete-account cross-link to Hub', 'https://hub.protlys.com/delete-account', await crossLink.count(), await crossLink.count() === 1);
+          }
           if (route === '/support') {
             const topics = ['Help','Feedback','Stock Protlys','Other'];
             for (const topic of topics) {
