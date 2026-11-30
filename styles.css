@@ -104,3 +104,6 @@ h1,h2,h3{font-weight:500}
 .desktop-nav a,.footer-links a,.text-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 input[type=range]{min-height:44px;touch-action:pan-y}
 .coming-soon-button{min-height:46px}
+
+/* Keep short navigation labels such as Blog inside a 44px tap target. */
+.desktop-nav a,.footer-links a{min-width:44px;justify-content:center}
