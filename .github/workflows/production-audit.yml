@@ -76,8 +76,18 @@ jobs:
           check_final "https://www.protlys.com/hub" 200
           check_final "https://www.protlys.com/tools" 200
           check_final "https://www.protlys.com/steps/" 200
+          check_final "https://www.protlys.com/blog/" 200
+          check_final "https://www.protlys.com/support/" 200
           check_final "https://www.protlys.com/privacy/" 200
+          check_final "https://www.protlys.com/terms/" 200
+          check_final "https://www.protlys.com/delete-account/" 200
           check_final "https://protlys.com/" 200
+          check_final "https://protlys.com/steps" 200
+          check_final "https://protlys.com/blog" 200
+          check_final "https://protlys.com/support" 200
+          check_final "https://protlys.com/privacy" 200
+          check_final "https://protlys.com/terms" 200
+          check_final "https://protlys.com/delete-account" 200
           check_first_redirect "https://protlys.com/" 308 "https://www.protlys.com/"
           check_first_redirect "https://www.protlys.com/hub" 308 "https://hub.protlys.com"
           check_first_redirect "https://www.protlys.com/tools" 308 "/#calculator"
