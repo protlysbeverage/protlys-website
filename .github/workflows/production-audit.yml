@@ -21,7 +21,7 @@ jobs:
       - name: Wait for the latest website commit to reach production
         run: |
           set -euo pipefail
-          marker='data-site-build="audit-5"'
+          marker='data-site-build="audit-6"'
           for attempt in $(seq 1 30); do
             if curl -fsS https://www.protlys.com/ | grep -Fq "$marker"; then
               echo "Production contains the current audit marker."
