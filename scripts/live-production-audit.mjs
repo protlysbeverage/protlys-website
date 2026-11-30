@@ -182,7 +182,7 @@ try {
   record('breathing completion', 'Done message and Again', doneVisible, doneVisible && (await timerPage.locator('#breath-status').textContent()).includes('Done. Nice work.'));
   if (doneVisible) {
     await timerPage.locator('#breath-again').click();
-    record('breathing Again action', 'reset to ready', await timerPage.locator('#breath-start').isVisible(), await timerPage.locator('#breath-start').isVisible() && !await timerPage.locator('#breath-again').isVisible());
+    record('breathing Again action', 'new session running', await timerPage.locator('#breath-pause').isVisible(), await timerPage.locator('#breath-pause').isVisible() && !await timerPage.locator('#breath-again').isVisible());
   } else {
     record('breathing Again action', 'reset to ready', 'not reached', false);
   }
