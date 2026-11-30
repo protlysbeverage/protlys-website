@@ -97,18 +97,23 @@ jobs:
           unknown_status="${unknown_out%%$'\t'*}"
           unknown_final="${unknown_out#*$'\t'}"
           unknown_body=$(curl -sS "$unknown" 2>/dev/null)
-          if [[ "$unknown_status" == "404" && "$unknown_body" == *"This page doesn't exist"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          if [[ "$unknown_status" == "404" && "$unknown_body" == *"This page"* && "$unknown_body" == *"Go to homepage"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| Random unknown path | $unknown_status | $unknown_final | $result |" >> "$summary"
+          printf 'Random unknown path: %s %s %s\n' "$unknown_status" "$unknown_final" "$result"
 
           home=$(curl -fsS https://www.protlys.com/ 2>/dev/null)
           if [[ "$home" == *"data-movement-image=\"/images/hub-movement.webp\"" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| Homepage references Hub Movement image | checked | /images/hub-movement.webp | $result |" >> "$summary"
+          printf 'Homepage Movement image reference: %s\n' "$result"
           if [[ "$home" != *"Wellness tools"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| No obsolete Wellness tools label | checked | homepage | $result |" >> "$summary"
-          if [[ "$home" == *"Explore Hub"* && "$home" == *"Get the app"* && "$home" == *"Support &amp; feedback"* && "$home" == *"Blog"* ]]; then result="PASS"; else result="FAIL"; failed=1; fi
+          printf 'No obsolete Wellness tools label: %s\n' "$result"
+          if [[ "$home" == *"Explore Hub"* && "$home" == *"Get the app"* && "$home" == *"Blog"* ]] && { [[ "$home" == *"Support &amp; feedback"* ]] || [[ "$home" == *"Support & feedback"* ]]; }; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| Four required menu labels | checked | homepage | $result |" >> "$summary"
+          printf 'Four required menu labels: %s\n' "$result"
           if ! grep -Eiq '<span[^>]*class="brand-name"[^>]*>protlys</span>' <<< "$home"; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| No text logo beside image | checked | homepage | $result |" >> "$summary"
+          printf 'No text logo beside image: %s\n' "$result"
           echo "ROUTE_AUDIT_FAILED=$failed" >> "$GITHUB_ENV"
           exit 0
 
