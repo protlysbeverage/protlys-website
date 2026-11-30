@@ -110,3 +110,7 @@ input[type=range]{min-height:44px;touch-action:pan-y}
 
 /* Preserve native hidden state even when component classes set display. */
 [hidden]{display:none!important}
+
+.product-disclaimer{font-size:10px!important;line-height:1.55;color:var(--muted);border-left:2px solid var(--green-dark);padding-left:10px;margin:10px 0 0}
+.product-visual .product-photo img{object-fit:contain;max-height:100%;}
+.product-showcase .product-photo{background:rgba(255,255,255,.56)}
