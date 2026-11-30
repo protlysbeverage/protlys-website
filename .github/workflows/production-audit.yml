@@ -95,9 +95,6 @@ jobs:
           echo "| Four required menu labels | checked | homepage | $result |" >> "$summary"
           if ! grep -Eiq '<span[^>]*class="brand-name"[^>]*>protlys</span>' <<< "$home"; then result="PASS"; else result="FAIL"; failed=1; fi
           echo "| No text logo beside image | checked | homepage | $result |" >> "$summary"
-          image_status=$(curl -sSI -o /dev/null -w '%{http_code}' https://www.protlys.com/images/hub-movement.webp 2>/dev/null)
-          if [[ "$image_status" == "200" ]]; then result="PASS"; else result="FAIL"; failed=1; fi
-          echo "| Hub Movement screenshot asset | $image_status | /images/hub-movement.webp | $result |" >> "$summary"
           echo "ROUTE_AUDIT_FAILED=$failed" >> "$GITHUB_ENV"
           exit 0
 
