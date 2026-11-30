@@ -35,6 +35,12 @@ try {
           record('page response', route, status, status === 200, width + 'px ' + theme);
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
           record('horizontal overflow', route, overflow ? 'overflow' : 'none', !overflow, width + 'px ' + theme);
+          const touchTargets = await page.locator('button, a.btn, .feature-tile, .duration, .support-types button, .footer-links a, .desktop-nav a, .mobile-menu a, .text-link, summary, input[type="range"]').evaluateAll(els => els.map(el => {
+            const r = el.getBoundingClientRect();
+            return { label: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0,45), width: Math.round(r.width), height: Math.round(r.height), visible: r.width > 0 && r.height > 0 };
+          }).filter(x => x.visible));
+          const undersized = touchTargets.filter(x => x.width < 44 || x.height < 44);
+          record('touch targets >=44px', route, undersized.length, undersized.length === 0, width + 'px ' + theme + (undersized.length ? ' ' + JSON.stringify(undersized.slice(0,6)) : ''));
           const logo = page.locator('header .brand-image').first();
           if (await logo.count()) {
             const box = await logo.boundingBox();
