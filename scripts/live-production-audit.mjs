@@ -79,6 +79,13 @@ try {
             const heroProduct = page.locator('.hero a[href="#products"]');
             record('hero: Explore our products', '#products', await heroProduct.count(), await heroProduct.count() === 1 && await page.locator('#products').count() === 1);
             record('hero: Get the app', '/steps', await page.locator('.hero a[href="/steps"]').count(), await page.locator('.hero a[href="/steps"]').count() === 1);
+            record('Open Protlys Hub on the web', 'https://hub.protlys.com', await page.getByRole('link', { name: /Open Protlys Hub on the web/ }).count(), await page.getByRole('link', { name: /Open Protlys Hub on the web/ }).count() === 1);
+            const footerExpected = [['Explore Hub','https://hub.protlys.com'],['Steps app','/steps'],['Blog','/blog'],['Support','/support'],['Privacy','/privacy'],['Terms','/terms'],['Delete account','/delete-account']];
+            for (const [label, href] of footerExpected) {
+              const link = page.locator('footer .footer-links a').filter({ hasText: label }).first();
+              record('footer link: ' + label, href, await link.getAttribute('href'), await link.count() === 1 && await link.getAttribute('href') === href);
+            }
+            record('no bottom tab bar', 'homepage', await page.locator('.bottom-nav, .bottom-tabs').count(), await page.locator('.bottom-nav, .bottom-tabs').count() === 0);
             const tiles = page.locator('.feature-tile');
             record('feature tiles', 'section anchors', await tiles.count(), await tiles.count() === 4);
             const stocking = page.locator('a[href^="/support?type=Stock"]');
@@ -111,6 +118,15 @@ try {
             if (width === 320 && theme === 'light') await page.screenshot({ path: 'audit-home-mobile.png', fullPage: true });
             if (width === 1280 && theme === 'light') await page.screenshot({ path: 'audit-home-desktop.png', fullPage: true });
           }
+          if (route === '/steps') {
+            const play = page.locator('a.play-badge[href="https://play.google.com/store/apps/details?id=com.protlys.hub"]');
+            record('Steps page Google Play badge', 'Google Play listing', await play.count(), await play.count() === 1);
+            const iphone = page.locator('.coming-soon-button');
+            record('Steps page iPhone button disabled', 'no App Store link', await iphone.getAttribute('disabled'), await iphone.isDisabled() && await page.locator('a[href*="apps.apple.com"]').count() === 0);
+            const features = ['Step tracking','Challenges and groups','Weekly Hall of Fame','Protein calculator','Relax and breathe'];
+            for (const feature of features) record('Steps feature', feature, await page.getByText(feature, { exact: true }).count(), await page.getByText(feature, { exact: true }).count() >= 1);
+            record('Steps page web app link', 'https://hub.protlys.com', await page.locator('a[href="https://hub.protlys.com"]').count(), await page.locator('a[href="https://hub.protlys.com"]').count() >= 1);
+          }
           if (route === '/steps' || route === '/blog') {
             const notify = page.locator('a[href^="/support?type=Notify"]');
             record('Notify me link', await notify.getAttribute('href'), await notify.count(), await notify.count() >= 1);
@@ -134,7 +150,7 @@ try {
             }
             record('customer care address', 'mailto:protlysbeverage@gmail.com', await page.locator('a[href="mailto:protlysbeverage@gmail.com"]').count(), await page.locator('a[href="mailto:protlysbeverage@gmail.com"]').count() >= 1);
           }
-          if (route !== '/' && route !== '/steps' && route !== '/blog' && route !== '/support') {
+          if (route !== '/') {
             record('Back button', '/', await page.locator('a[href="/"]').count(), await page.locator('a[href="/"]').count() >= 1);
           }
           record('console errors', route, consoleErrors.length, consoleErrors.length === 0, consoleErrors.slice(0,3).join(' | '));
@@ -148,6 +164,33 @@ try {
       await context.close();
     }
   }
+  // Verify the complete breathing cycle and Again action with a deterministic clock.
+  const timerContext = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light', reducedMotion: 'reduce' });
+  const timerPage = await timerContext.newPage();
+  await timerPage.clock.install({ time: new Date('2026-11-30T12:00:00Z') });
+  await timerPage.goto(base + '/', { waitUntil: 'domcontentloaded' });
+  await timerPage.locator('[data-minutes="1"]').click();
+  await timerPage.locator('#breath-start').click();
+  await timerPage.clock.runFor(61000);
+  const doneVisible = await timerPage.locator('#breath-again').isVisible();
+  record('breathing completion', 'Done message and Again', doneVisible, doneVisible && (await timerPage.locator('#breath-status').textContent()).includes('Done. Nice work.'));
+  if (doneVisible) {
+    await timerPage.locator('#breath-again').click();
+    record('breathing Again action', 'reset to ready', await timerPage.locator('#breath-start').isVisible(), await timerPage.locator('#breath-start').isVisible() && !await timerPage.locator('#breath-again').isVisible());
+  } else {
+    record('breathing Again action', 'reset to ready', 'not reached', false);
+  }
+  await timerContext.close();
+  // Check query-string preselection and notification prefill.
+  const queryContext = await browser.newContext();
+  const queryPage = await queryContext.newPage();
+  await queryPage.goto(base + '/support?type=Feedback', { waitUntil: 'domcontentloaded' });
+  record('support query preselection', 'Feedback', await queryPage.locator('[data-type="Feedback"]').getAttribute('aria-pressed'), await queryPage.locator('[data-type="Feedback"]').getAttribute('aria-pressed') === 'true');
+  await queryPage.goto(base + '/support?type=Notify%20me%20about%20iPhone', { waitUntil: 'domcontentloaded' });
+  record('iPhone Notify me prefill', '/support?type=Notify%20me%20about%20iPhone', await queryPage.locator('#support-message').inputValue(), (await queryPage.locator('#support-message').inputValue()).includes('notify me when the iPhone version is available'));
+  await queryPage.goto(base + '/support?type=Notify%20me%20about%20the%20blog', { waitUntil: 'domcontentloaded' });
+  record('Blog Notify me prefill', '/support?type=Notify%20me%20about%20the%20blog', await queryPage.locator('#support-message').inputValue(), (await queryPage.locator('#support-message').inputValue()).includes('notify me when the Protlys blog is live'));
+  await queryContext.close();
   // Unknown route must be a real 404 and render the friendly page.
   const unknown = await browser.newPage();
   const notFound = await unknown.goto(base + '/qa-not-found-' + Date.now(), { waitUntil: 'domcontentloaded' });
@@ -165,5 +208,18 @@ try {
   await browser.close();
 }
 fs.writeFileSync('production-audit-results.json', JSON.stringify({ rows, failures }, null, 2));
+const grouped = new Map();
+for (const row of rows) {
+  const key = [row.element, row.destination, row.status, row.result].join(' | ');
+  grouped.set(key, (grouped.get(key) || 0) + 1);
+}
+console.log('AUDIT_TABLE_START');
+console.log('| Element | Destination | Status | Result | Runs |');
+console.log('|---|---|---|---|---:|');
+for (const [key, count] of grouped) {
+  const [element, destination, status, result] = key.split(' | ');
+  console.log('| ' + element + ' | ' + destination + ' | ' + status + ' | ' + result + ' | ' + count + ' |');
+}
+console.log('AUDIT_TABLE_END');
 console.log(JSON.stringify({ total: rows.length, passed: rows.length - failures.length, failed: failures.length, failures: failures.slice(0, 50) }, null, 2));
 if (failures.length) process.exit(1);
