@@ -107,3 +107,6 @@ input[type=range]{min-height:44px;touch-action:pan-y}
 
 /* Keep short navigation labels such as Blog inside a 44px tap target. */
 .desktop-nav a,.footer-links a{min-width:44px;justify-content:center}
+
+/* Preserve native hidden state even when component classes set display. */
+[hidden]{display:none!important}
