@@ -90,3 +90,10 @@ h1,h2,h3{font-weight:500}
 @media(max-width:650px){.section-wrap{width:min(100% - 36px,520px)}.hero{grid-template-columns:1fr;padding-block:48px 38px;gap:26px}.hero h1{font-size:42px;letter-spacing:-2.4px}.product-showcase{padding:18px;gap:10px}.product-photo{height:170px}.showcase-product{font-size:10px}.product-card{grid-template-columns:.8fr 1.2fr}.product-visual .product-photo{min-height:210px}.product-info{padding:18px}.product-info p{font-size:11px}.phone-screen{padding:13px}.movement-ring{width:116px;height:116px}.phone{min-height:0}.site-footer{display:grid;grid-template-columns:1fr;gap:18px;padding:28px 20px}.footer-links{display:flex;flex-wrap:wrap;gap:13px 18px}.site-footer>small{justify-self:start}}
 @media(max-width:380px){.hero h1{font-size:38px}.button-row .btn{width:100%}.product-card{grid-template-columns:1fr}.product-visual .product-photo{min-height:185px}.duration-options{gap:7px}}
 @media(prefers-reduced-motion:reduce){.breath-orb{transition:none!important;transform:none!important}}
+
+
+/* Match the Hub's 44px circular theme control. */
+.icon-btn.theme-toggle{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;border:1.5px solid #0F2A43;border-radius:50%;background:#FFFFFF;color:#0F2A43;box-shadow:0 2px 10px rgba(15,42,74,.16);display:grid;place-items:center;padding:0;transition:transform .15s ease,background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.icon-btn.theme-toggle:hover{transform:translateY(-1px)}
+:root[data-theme=dark] .icon-btn.theme-toggle{background:#171D19;color:#8AD66B;border-color:#8AD66B;box-shadow:0 2px 12px rgba(0,0,0,.28)}
+.icon-btn.theme-toggle svg{width:20px;height:20px;display:block}
