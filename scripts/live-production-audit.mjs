@@ -63,7 +63,7 @@ try {
           for (const a of anchors) {
             if (a.href.startsWith('#')) {
               const id = a.href.slice(1);
-              const exists = await page.locator('#' + CSS.escape(id)).count().catch(() => 0);
+              const exists = await page.locator('#' + id).count().catch(() => 0);
               record('anchor: ' + (a.text || id), a.href, exists ? 'target exists' : 'missing target', Boolean(exists), width + 'px ' + theme);
             } else if (internal(a.href)) {
               const u = new URL(a.href, base);
@@ -85,7 +85,7 @@ try {
             record('Ask about stocking x2', '/support?type=Stock%20Protlys', await stocking.count(), await stocking.count() === 2);
             const slider = page.locator('#weight-slider');
             await slider.evaluate(el => { el.value = '80'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-            record('calculator slider', '80 kg → 66.4 g', await page.locator('#protein-value').inputValue(), await page.locator('#protein-value').inputValue() === '66.4');
+            record('calculator slider', '80 kg → 66.4 g', await page.locator('#protein-value').evaluate(el => el.value), await page.locator('#protein-value').evaluate(el => el.value) === '66.4');
             record('calculator Hub link', 'https://hub.protlys.com/calculator', await page.locator('a[href="https://hub.protlys.com/calculator"]').count(), await page.locator('a[href="https://hub.protlys.com/calculator"]').count() === 1);
             record('Google Play badge', 'Google Play listing', await page.locator('a.play-badge[href="https://play.google.com/store/apps/details?id=com.protlys.hub"]').count(), await page.locator('a.play-badge[href="https://play.google.com/store/apps/details?id=com.protlys.hub"]').count() === 1);
             const iphone = page.locator('.coming-soon-button');
@@ -155,10 +155,11 @@ try {
   record('404 homepage link', '/', await unknown.locator('a[href="/"]').count(), await unknown.locator('a[href="/"]').count() >= 1);
   await unknown.close();
   // The supplied Movement screenshot must be a real production asset.
-  const asset = await browser.newPage();
-  const assetResponse = await asset.request.get(base + '/images/hub-movement.webp').catch(() => null);
+  const assetContext = await browser.newContext();
+  const asset = await assetContext.newPage();
+  const assetResponse = await asset.goto(base + '/images/hub-movement.webp', { waitUntil: 'domcontentloaded' }).catch(() => null);
   record('Movement screenshot asset', '/images/hub-movement.webp', assetResponse?.status() ?? 0, assetResponse?.status() === 200);
-  await asset.close();
+  await assetContext.close();
 } finally {
   await browser.close();
 }
